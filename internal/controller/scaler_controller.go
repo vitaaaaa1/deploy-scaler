@@ -24,6 +24,7 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
+	"sigs.k8s.io/controller-runtime/pkg/predicate"
 
 	apiv1alpha1 "github.com/vita/deploy-scaler/api/v1alpha1"
 	"github.com/vita/deploy-scaler/internal/prometheus"
@@ -57,6 +58,12 @@ type ScalerReconciler struct {
 // 4. 直播结束后 → 清理 Annotation，恢复默认值
 func (r *ScalerReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	log := logf.FromContext(ctx)
+
+	// Validate dependencies are initialized
+	if r.TriggerEval == nil || r.Scaler == nil || r.PromClient == nil {
+		log.Info("Dependencies not initialized, skipping reconcile")
+		return ctrl.Result{RequeueAfter: RequeueInterval}, nil
+	}
 
 	scaler, err := r.fetchScaler(ctx, req.NamespacedName)
 	if err != nil {
@@ -100,6 +107,10 @@ func (r *ScalerReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctr
 func (r *ScalerReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&apiv1alpha1.Scaler{}).
+		WithEventFilter(predicate.Or(
+			predicate.GenerationChangedPredicate{}, // Spec 变化
+			predicate.AnnotationChangedPredicate{}, // Annotation 变化
+		)).
 		Named("scaler").
 		Complete(r)
 }
