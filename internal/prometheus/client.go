@@ -30,7 +30,7 @@ type QueryResult struct {
 		ResultType string `json:"resultType"`
 		Result     []struct {
 			Metric map[string]string `json:"metric"`
-			Value  []interface{}     `json:"value"`
+			Value  []any             `json:"value"`
 		} `json:"result"`
 	} `json:"data"`
 }
@@ -89,7 +89,7 @@ func (c *Client) Query(ctx context.Context, query string) (*QueryResult, error) 
 		c.logger.Error(err, "Failed to query Prometheus", "address", c.address)
 		return nil, fmt.Errorf("query prometheus: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)

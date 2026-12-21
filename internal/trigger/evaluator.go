@@ -73,13 +73,9 @@ func (e *Evaluator) Evaluate(ctx context.Context, scaler *apiv1alpha1.Scaler) (*
 	// Priority 2: Check Cron triggers
 	for _, trigger := range scaler.Spec.Triggers {
 		if trigger.Type == "cron" && trigger.Cron != nil {
-
-			e.logger.Info("Into Cron triggers") // DEBUG
-
 			if e.evaluateCronTrigger(&trigger) {
 				result.ActiveTriggerName = trigger.Name
-				e.logger.Info("Into Cron evaluateCronTrigger")                          // DEBUG
-				e.logger.Info("Cron trigger activated", "result", utils.ToJSON(result)) //DEBUG
+				e.logger.Info("Cron trigger activated", "result", utils.ToJSON(result))
 				return result, nil
 			}
 		}
@@ -89,11 +85,6 @@ func (e *Evaluator) Evaluate(ctx context.Context, scaler *apiv1alpha1.Scaler) (*
 	e.logger.Info("No triggers active, will restore to default")
 	return result, nil
 }
-
-//func toJSON(result *EvaluationResult) string {
-//	b, _ := json.Marshal(result)
-//	return string(b)
-//}
 
 // evaluatePromTrigger queries Prometheus and extracts live time windows
 func (e *Evaluator) evaluatePromTrigger(ctx context.Context, trigger *apiv1alpha1.Trigger) (string, string, error) {

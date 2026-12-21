@@ -1,5 +1,12 @@
 # deploy-scaler
 
+[![Tests](https://github.com/vitaaaaa1/deploy-scaler/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/vitaaaaa1/deploy-scaler/actions/workflows/test.yml)
+[![E2E Tests](https://github.com/vitaaaaa1/deploy-scaler/actions/workflows/test-e2e.yml/badge.svg?branch=main)](https://github.com/vitaaaaa1/deploy-scaler/actions/workflows/test-e2e.yml)
+[![Lint](https://github.com/vitaaaaa1/deploy-scaler/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/vitaaaaa1/deploy-scaler/actions/workflows/lint.yml)
+![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)
+![controller--runtime](https://img.shields.io/badge/controller--runtime-v0.25-326CE5?logo=kubernetes&logoColor=white)
+![License](https://img.shields.io/badge/license-Apache--2.0-blue)
+
 一个基于 [Kubebuilder](https://book.kubebuilder.io) 的 Kubernetes Operator。
 
 它用自定义资源 `Scaler` 描述**「什么时间段内、把目标工作负载的副本数下限调整到多少」**，然后持续把集群的实际状态向这个期望状态收敛。
@@ -612,3 +619,9 @@ make generate     # 生成 DeepCopy
 - Kubebuilder Book：https://book.kubebuilder.io
 - controller-runtime FAQ（幂等、predicate、requeue 的常见问题）：https://github.com/kubernetes-sigs/controller-runtime/blob/main/FAQ.md
 - API 约定：https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/api-conventions.md
+
+---
+
+## License
+
+Apache License 2.0 © 2026 [vitaaaaa1](https://github.com/vitaaaaa1)
